@@ -1,71 +1,65 @@
 import express from 'express';
-import axios from 'axios';
 import cors from 'cors';
-import dotenv from 'dotenv';
 
-dotenv.config();
+import api from './api.ts';
 
 const app = express();
 app.use(cors());
 
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_KEY;
-const BASE_URL = 'https://api.themoviedb.org/3/';
 
 app.use(express.json());
 
-app.get('movies', async (req, res) => {
+app.get('/movie/', async (req, res) => {
 	try {
-		const response = await axios.get(
-			`${BASE_URL}movie/popular?api_key=${API_KEY}`
-		);
+		console.log('Fetching popular movies', req.params); // Add this for debugging
+		const response = await api.get('movie/popular');
 		res.json(response.data);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({
+			error:
+				error instanceof Error
+					? error.message
+					: 'An unknown error occurred',
+		});
 	}
 });
 
-app.get('movies/:id', async (req, res) => {
+app.get('/movie/:id', async (req, res) => {
 	try {
-		const response = await axios.get(
-			`${BASE_URL}movie/${req.params.id}?api_key=${API_KEY}`
-		);
+		const { id } = req.params;
+		console.log(`Fetching movie with ID: ${id}`); // Add this for debugging
+		const response = await api.get(`movie/${id}`);
 		res.json(response.data);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		console.error('Error fetching movie:', error); // Add this for debugging
+		res.status(500).json({
+			error:
+				error instanceof Error
+					? error.message
+					: 'An unknown error occurred',
+		});
 	}
 });
 
-app.get('movies/search/', async (req, res) => {
+app.get('/movie/image/:id', async (req, res) => {
 	try {
-		const response = await axios.get(
-			`${BASE_URL}movie/popular?api_key=${API_KEY}`
-		);
-		res.json(response.data);
-	} catch (error) {
-		res.status(500).json({ error: error.message });
-	}
-});
+		const { id } = req.params;
+		console.log(`Fetching images for movie with ID: ${id}`); // Add this for debugging
+		console.log('Fetching movie images', req.params); // Add this for debugging
+		console.log('url is', `movie/${id}/images`); // Add this for debugging
 
-app.get(`movie/${id}/images`, async (req, res) => {
-	try {
-		const response = await axios.get(
-			`${BASE_URL}movie/${req.params.id}/images?api_key=${API_KEY}`
-		);
+		const response = await api.get(`movie/${id}/images`);
+		console.log('response is', response.data); // Add this for debugging
 		res.json(response.data);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
-	}
-});
-
-app.get(`genre/${id}`, async (req, res) => {
-	try {
-		const response = await axios.get(
-			`${BASE_URL}discover/movie?api_key=${API_KEY}&with_genres=${req.params.id}`
-		);
-		res.json(response.data);
-	} catch (error) {
-		res.status(500).json({ error: error.message });
+		console.error('Error fetching movie images:', error); // Add this for debugging
+		res.status(500).json({
+			error:
+				error instanceof Error
+					? error.message
+					: 'An unknown error occurred',
+		});
 	}
 });
 

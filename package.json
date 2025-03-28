@@ -6,8 +6,9 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vue-tsc -b && vite build",
+		"build-server": "tsc --project tsconfig.server.json",
 		"preview": "vite preview",
-		"server": "node src/server/server.js"
+		"server": "tsx ./src/server/server.ts"
 	},
 	"dependencies": {
 		"@types/cors": "^2.8.17",
@@ -22,6 +23,7 @@
 	"devDependencies": {
 		"@vitejs/plugin-vue": "^5.2.1",
 		"@vue/tsconfig": "^0.7.0",
+		"tsx": "^4.19.3",
 		"typescript": "~5.7.2",
 		"vite": "^6.2.0",
 		"vue-tsc": "^2.2.4"
