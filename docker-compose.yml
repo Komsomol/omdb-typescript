@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  moviedb-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: moviedb-typescript
+    ports:
+      - "3000:3000"  # Express API server
+      - "5173:5173"  # Vite development server
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Uncomment and set your TMDB API key here or use .env file
+      # - API_KEY=your_tmdb_api_key_here
+    volumes:
+      - ./.env:/app/.env  # Mount .env file from host to container
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/movies"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
